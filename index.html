@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src http://127.0.0.1:8377; base-uri 'none'; form-action 'none'"
+    />
+    <title>AntScope · AntSeed catalog viewer</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2A10 10 0 1 0 22 12M12 7A5 5 0 1 0 17 12M12 12L21 3"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            /></svg
+          >AntScope</b
+        ><small>AntSeed catalog viewer</small>
+      </header>
+      <h1>Explore the market.</h1>
+      <div class="row top">
+        <div class="row left">
+          <button id="refresh">Read local buyer</button
+          ><button class="soft" id="open">Import JSON</button
+          ><input type="file" hidden id="file" accept=".json" /><button
+            class="soft"
+            id="demo"
+          >
+            Sample
+          </button>
+        </div>
+        <b id="source"></b>
+      </div>
+      <section>
+        <div class="row" id="metrics"></div>
+        <div class="row">
+          <label class="query"
+            >Filter catalog<input
+              id="q"
+              placeholder="Model, peer or provider…"
+              type="search" /></label
+          ><label
+            >Minimum trust<input
+              type="number"
+              min="0"
+              max="100"
+              id="trust"
+              value="60" /></label
+          ><label
+            >Max input $/M<input
+              id="max"
+              type="number"
+              min="0"
+              step=".1"
+              placeholder="Unlimited" /></label
+          ><label
+            >Sort by<select id="sort">
+              <option value="score">Highest trust</option>
+              <option value="price">Lowest input</option>
+              <option value="model">Model</option>
+            </select></label
+          >
+        </div>
+        <div class="row">
+          <h2>Text offers</h2>
+          <label class="only"
+            ><input type="checkbox" id="only" />Show passing only</label
+          >
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Model / seller</th>
+                <th>Trust</th>
+                <th>Input $/M</th>
+                <th>Cached</th>
+                <th>Output</th>
+                <th>Health</th>
+                <th>Screen</th>
+                <th>Routing ID</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="hint">
+          This screen checks reported trust, input cap and known failures.
+          Health is self-reported. A passing offer can still be unavailable or
+          excluded by your router.
+        </p>
+        <details>
+          <summary>How to import a buyer snapshot</summary>
+          <p>
+            Run this with a local AntSeed buyer and drop the resulting file
+            here.
+          </p>
+          <code>curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json</code>
+        </details>
+      </section>
+
+      <p id="notice" role="status"></p>
+      <footer>
+        Independent viewer · No inference requests or wallet access.
+        <a
+          href="https://github.com/cmadd21mm/antscope"
+          target="_blank"
+          rel="noreferrer"
+          >Source on GitHub ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module">
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
