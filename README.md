@@ -1,10 +1,16 @@
 # AntScope
 
-Inspect an AntSeed buyer catalog by seller, trust, price and advertised health.
+**Inspect an AntSeed buyer catalog.** Compare seller trust, reported health and text prices. Filter a snapshot and copy an exact routing ID.
 
-[**Download AntScope.html**](https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html) · Open the file in a current desktop browser. No installation or sign-in required.
+[**Try AntScope in your browser →**](https://cmadd21mm.github.io/antscope/) · [All tools](https://cmadd21mm.github.io/)
 
-![AntScope example](preview.png)
+[Download the standalone HTML](https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html) for offline use.
+
+![AntScope walkthrough with sample data](demo.gif)
+
+**Try this** — Choose Show passing only, then raise minimum trust to 80. Import a snapshot for your own buyer. Passing the screen does not guarantee routing.
+
+[View a still screenshot](preview.png)
 
 ## Inspect a buyer snapshot
 
@@ -35,6 +41,12 @@ npm run build
 ```
 
 Open `dist/AntScope.html`. The root `index.html` is the build template. All runtime code and styles are included in the generated file.
+
+## Related tools
+
+[VeniceBar](https://github.com/cmadd21mm/venicebar) · [PromptCost](https://github.com/cmadd21mm/promptcost)
+
+If AntScope helped you, consider starring this repository so others can find it.
 
 ## Contributing
 
