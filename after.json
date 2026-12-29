@@ -1,0 +1,100 @@
+{
+  "data": [
+    {
+      "id": "atlas-32b",
+      "type": "text",
+      "peers": [
+        {
+          "displayName": "Seabird",
+          "peerId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "serviceId": "atlas-32b",
+          "inputUsdPerMillion": 0.6,
+          "outputUsdPerMillion": 2,
+          "cachedInputUsdPerMillion": null,
+          "effectiveReputationScore": 81,
+          "health": {
+            "status": "healthy"
+          }
+        },
+        {
+          "displayName": "Tern",
+          "peerId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "serviceId": "atlas-32b",
+          "inputUsdPerMillion": 0.62,
+          "outputUsdPerMillion": 2,
+          "cachedInputUsdPerMillion": 0.02,
+          "effectiveReputationScore": 62,
+          "health": {
+            "status": "healthy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spruce-mini",
+      "type": "text",
+      "peers": [
+        {
+          "displayName": "Seabird",
+          "peerId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "serviceId": "spruce-mini",
+          "inputUsdPerMillion": 0.14,
+          "outputUsdPerMillion": 0.5,
+          "cachedInputUsdPerMillion": null,
+          "effectiveReputationScore": 77,
+          "health": {
+            "status": "healthy"
+          }
+        },
+        {
+          "displayName": "Tern",
+          "peerId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "serviceId": "spruce-mini",
+          "inputUsdPerMillion": 0.1,
+          "outputUsdPerMillion": 0.5,
+          "cachedInputUsdPerMillion": 0.05,
+          "effectiveReputationScore": 42,
+          "health": {
+            "status": "healthy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vale-70b",
+      "type": "text",
+      "peers": [
+        {
+          "displayName": "Seabird",
+          "peerId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "serviceId": "vale-70b",
+          "inputUsdPerMillion": 1.25,
+          "outputUsdPerMillion": 4,
+          "cachedInputUsdPerMillion": null,
+          "effectiveReputationScore": null,
+          "health": {
+            "status": "healthy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vale-v2",
+      "type": "text",
+      "peers": [
+        {
+          "displayName": "Tern",
+          "peerId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "serviceId": "vale-v2",
+          "inputUsdPerMillion": 1.05,
+          "outputUsdPerMillion": 4,
+          "cachedInputUsdPerMillion": 0.05,
+          "effectiveReputationScore": 58,
+          "health": {
+            "status": "healthy"
+          }
+        }
+      ]
+    }
+  ]
+}

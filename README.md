@@ -8,13 +8,21 @@ curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json
 
 Drop `catalog.json` into the [viewer](https://cmadd21mm.github.io/antscope/) or the [standalone HTML](https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html). **Read local buyer** can also fetch the same URL if your browser allows it.
 
+## Track a seller across snapshots
+
+Choose **Compare samples** to compare [before.json](before.json) with [after.json](after.json). These are fictional buyer catalogs. Expect two repriced atlas routes (Seabird input 0.80 → 0.60 and Tern cache 0.05 → 0.02), a health and trust update for Seabird spruce-mini, and Tern replacing vale-70b with vale-v2. The last change is one removal and one addition.
+
+Pin a baseline and refresh the local buyer manually, or open an earlier JSON file as a baseline. Search for a peer ID to follow that seller. The comparison uses exact routing IDs. Duplicate IDs make the comparison ambiguous and disable export of changes. Missing values and zero prices differ. Removed offers appear only in the comparison.
+
+Save dated catalogs to keep a local history. The app retains the baseline only in the open tab. Downloads include seller identifiers. **Save all changes** exports before and after values across the entire catalog regardless of filters.
+
 ## Reading the plot
 
-Each dot is an offer with both an input price and a trust score. Higher means more trust, farther right means a higher input price. Hover for the seller and exact values, or use the table below. Offers missing either value stay in the table. The plot follows the visible results, up to 1,000 rows.
+Each dot is an offer with both an input price and a trust score. Higher means more trust, farther right means a higher input price. Focus a point to highlight the matching row, or activate it to move there. Focusing a row highlights its point. Offers missing either value stay in the table. The plot follows the visible results, up to 1,000 rows.
 
-## What counts as a pass?
+## What matches the filters?
 
-On the six fictional sample offers, select **Show passing only**. Three remain at the default trust threshold of 60. Turn on **Require healthy status** and the offer with unknown health drops out, leaving two.
+On the six fictional sample offers, select **Show matches only**. Three remain at the default trust threshold of 60. Turn on **Require healthy status** and the offer with unknown health drops out, leaving two.
 
 ![AntScope trust and price plot above the matching offers](preview.png)
 

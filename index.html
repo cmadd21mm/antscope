@@ -54,15 +54,38 @@
           </figcaption>
           <div
             id="plot"
-            role="img"
+            role="group"
             aria-label="Offer prices against trust scores. Exact values in the table."
           ></div>
           <div class="key">
-            <span>Pass</span><span>Filtered out</span><span id="missing"></span>
+            <span>Matches filters</span><span>Filtered out</span
+            ><span id="missing"></span>
           </div>
+          <small id="inspect" aria-live="polite"></small>
         </figure>
       </div>
       <section>
+        <div class="history">
+          <button id="pin">Pin current as baseline</button
+          ><button class="soft" id="baseOpen">Open baseline</button>
+          <input hidden type="file" id="baseFile" accept=".json" />
+          <button class="soft" id="saveCurrent">Save snapshot</button>
+          <button class="soft" id="pair">Compare samples</button>
+        </div>
+        <div id="diff" hidden>
+          <strong id="summary" role="status"></strong>
+          <div id="ledger" tabindex="0"></div>
+          <div class="history">
+            <label
+              ><input type="checkbox" id="changed" /> Changed offers only</label
+            ><button id="saveDiff" class="soft">Save all changes</button
+            ><button class="soft" id="clearBase">Clear baseline</button>
+          </div>
+          <small
+            >Search narrows this list. Health and price filters apply to current
+            offers below. Prices in USD per million tokens.</small
+          >
+        </div>
         <div class="row">
           <label class="query"
             >Filter catalog<input
@@ -97,7 +120,7 @@
             ><input type="checkbox" id="healthy" />Require healthy status</label
           >
           <label class="only"
-            ><input type="checkbox" id="only" />Show passing only</label
+            ><input type="checkbox" id="only" />Show matches only</label
           >
         </div>
         <small class="scroll-hint"
@@ -126,9 +149,9 @@
           </table>
         </div>
         <p class="hint">
-          Failing offers are always excluded from passes. Require healthy status
-          to exclude missing or other states. Health is self-reported. A passing
-          offer can still be unavailable or excluded by your router.
+          Failing offers are always excluded from matches. Require healthy
+          status to exclude missing or other states. Health is self-reported. A
+          matching offer can still be unavailable or excluded by your router.
         </p>
         <details>
           <summary>How to import a buyer snapshot</summary>

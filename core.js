@@ -21,7 +21,9 @@ export function offers(data) {
         id: String(p.peerId),
         model: String(m.id || p.serviceId),
         route: p.peerId + "@" + p.serviceId,
-        health: p.health?.status || "unknown",
+        health:
+          (typeof p.health?.status === "string" && p.health.status) ||
+          "unknown",
         score:
           Number.isFinite(score) && score >= 0 && score <= 100 ? score : null,
         input: price(p.inputUsdPerMillion),
@@ -39,5 +41,66 @@ export function reason(r, min, cap, requireHealthy = false) {
   if (r.score < min) return "Low trust";
   if (r.input === null || r.output === null) return "No price";
   if (r.input > cap) return "Over cap";
-  return "Pass";
+  return "Matches filters";
+}
+
+export function compare(previous, current) {
+  const index = (rows) => {
+    const map = new Map(rows.map((r) => [r.route, r]));
+    if (map.size !== rows.length)
+      throw Error("Duplicate routing ID. Comparison would be ambiguous.");
+    return map;
+  };
+  const left = index(previous),
+    right = index(current),
+    changes = [];
+  for (const route of new Set([...left.keys(), ...right.keys()])) {
+    const before = left.get(route),
+      after = right.get(route);
+    const fields =
+      before && after
+        ? [
+            "input",
+            "cache",
+            "output",
+            "health",
+            "score",
+            "model",
+            "name",
+          ].filter((k) => before[k] !== after[k])
+        : [];
+    const status = !before
+      ? "Added"
+      : !after
+        ? "Removed"
+        : fields.some((k) => ["input", "cache", "output"].includes(k))
+          ? "Repriced"
+          : fields.length
+            ? "Updated"
+            : null;
+    if (status) changes.push({ route, status, fields, before, after });
+  }
+  return changes;
+}
+// Only serialize fields used by the viewer, even if the buyer returned extra metadata.
+export function snapshot(rows, observedAt) {
+  return {
+    observedAt,
+    data: rows.map((r) => ({
+      type: "text",
+      id: r.model,
+      peers: [
+        {
+          peerId: r.id,
+          serviceId: r.route.split("@")[1],
+          displayName: r.name,
+          health: { status: r.health },
+          effectiveReputationScore: r.score,
+          inputUsdPerMillion: r.input,
+          outputUsdPerMillion: r.output,
+          cachedInputUsdPerMillion: r.cache,
+        },
+      ],
+    })),
+  };
 }
