@@ -7,8 +7,10 @@ export function offers(data) {
     for (const p of m.peers) {
       if (
         (p?.type ?? m.type) !== "text" ||
-        !p?.peerId ||
-        !p.serviceId ||
+        ![p?.peerId, p?.serviceId].every(
+          (s) =>
+            typeof s === "string" && s.length > 0 && !/[\s@\x00-\x1f]/.test(s),
+        ) ||
         p.unitBillingModels
       )
         continue;
@@ -30,8 +32,9 @@ export function offers(data) {
   }
   return rows;
 }
-export function reason(r, min, cap) {
+export function reason(r, min, cap, requireHealthy = false) {
   if (r.health === "failing") return "Failing";
+  if (requireHealthy && r.health !== "healthy") return "Unconfirmed";
   if (r.score === null) return "Unscored";
   if (r.score < min) return "Low trust";
   if (r.input === null || r.output === null) return "No price";

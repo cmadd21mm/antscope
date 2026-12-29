@@ -20,3 +20,17 @@ test("reports failed health", () =>
     "Failing",
   ));
 test("rejects non-catalog", () => assert.throws(() => offers({})));
+
+test("strict health excludes unknown while preserving zero rates", () => {
+  const valid = { effectiveReputationScore: 60 };
+  assert.equal(reason(get(valid), 60, 0, true), "Unconfirmed");
+  assert.equal(
+    reason(get({ ...valid, health: { status: "healthy" } }), 60, 0, true),
+    "Pass",
+  );
+});
+test("skips ambiguous routing IDs", () => {
+  for (const peerId of ["", "id@peer", "a b", {}, 42])
+    assert.equal(get({ peerId }), undefined);
+  assert.equal(get({ serviceId: "vendor/model" }).route, "abc@vendor/model");
+});

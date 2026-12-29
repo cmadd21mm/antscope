@@ -26,9 +26,9 @@
               fill="none"
             /></svg
           >AntScope</b
-        ><small>AntSeed catalog viewer</small>
+        ><small>Read-only · USD per million tokens</small>
       </header>
-      <h1>Explore the market.</h1>
+      <h1>AntSeed text offers</h1>
       <div class="row top">
         <div class="row left">
           <button id="refresh">Read local buyer</button
@@ -73,12 +73,23 @@
           >
         </div>
         <div class="row">
-          <h2>Text offers</h2>
+          <h2>Screen results</h2>
+          <label class="only"
+            ><input type="checkbox" id="healthy" />Require healthy status</label
+          >
           <label class="only"
             ><input type="checkbox" id="only" />Show passing only</label
           >
         </div>
-        <div class="scroll">
+        <small class="scroll-hint"
+          >Scroll across for health, screening results and routing IDs.</small
+        >
+        <div
+          class="scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Offers by seller"
+        >
           <table>
             <thead>
               <tr>
@@ -96,9 +107,9 @@
           </table>
         </div>
         <p class="hint">
-          This screen checks reported trust, input cap and known failures.
-          Health is self-reported. A passing offer can still be unavailable or
-          excluded by your router.
+          Failing offers are always excluded from passes. Require healthy status
+          to exclude missing or other states. Health is self-reported. A passing
+          offer can still be unavailable or excluded by your router.
         </p>
         <details>
           <summary>How to import a buyer snapshot</summary>

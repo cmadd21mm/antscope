@@ -18,7 +18,9 @@ function render() {
       .toLowerCase()
       .includes($("q").value.toLowerCase()),
   );
-  let passing = filtered.filter((r) => reason(r, min, cap) === "Pass");
+  let passing = filtered.filter(
+    (r) => reason(r, min, cap, $("healthy").checked) === "Pass",
+  );
   for (const [value, label] of [
     [new Set(filtered.map((r) => r.model)).size, "Models"],
     [new Set(filtered.map((r) => r.id)).size, "Sellers"],
@@ -53,7 +55,7 @@ function render() {
       r.cache,
       r.output,
       r.health,
-      reason(r, min, cap),
+      reason(r, min, cap, $("healthy").checked),
     ]) {
       const td = tr.insertCell();
       td.textContent = v ?? "—";
@@ -63,6 +65,7 @@ function render() {
     btn.className = "soft";
     btn.textContent = "Copy";
     btn.title = r.route;
+    btn.setAttribute("aria-label", "Copy route " + r.route);
     btn.onclick = () => copy(r.route);
     tr.insertCell().append(btn);
   }
@@ -94,7 +97,10 @@ $("demo").onclick = () => {
             [76, 42],
             [null, 58],
           ][i][j],
-          health: { status: j && i === 2 ? "failing" : "healthy" },
+          health: {
+            status:
+              j && i === 2 ? "failing" : i === 1 && !j ? "unknown" : "healthy",
+          },
         })),
       })),
     },
@@ -104,7 +110,14 @@ $("demo").onclick = () => {
 $("open").onclick = () => $("file").click();
 fileInput(async (f) => {
   const id = ++revision;
-  let data = JSON.parse(await f.text());
+  let data;
+  try {
+    data = JSON.parse(await f.text());
+  } catch {
+    if (id === revision)
+      note("Invalid JSON. The previous catalog is still shown.");
+    return;
+  }
   if (id === revision) show(data, "Imported · " + f.name);
 });
 $("refresh").onclick = async () => {
@@ -127,5 +140,6 @@ $("refresh").onclick = async () => {
       );
   }
 };
-for (const id of ["q", "sort", "only", "max", "trust"]) $(id).oninput = render;
+for (const id of ["q", "sort", "only", "healthy", "max", "trust"])
+  $(id).oninput = render;
 $("demo").click();

@@ -1,55 +1,23 @@
 # AntScope
 
-**Inspect an AntSeed buyer catalog.** Compare seller trust, reported health and text prices. Filter a snapshot and copy an exact routing ID.
-
-[**Try AntScope in your browser →**](https://cmadd21mm.github.io/antscope/) · [All tools](https://cmadd21mm.github.io/)
-
-[Download the standalone HTML](https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html) for offline use.
-
-![AntScope walkthrough with sample data](demo.gif)
-
-**Try this** — Choose Show passing only, then raise minimum trust to 80. Import a snapshot for your own buyer. Passing the screen does not guarantee routing.
-
-[View a still screenshot](preview.png)
-
-## Inspect a buyer snapshot
-
-Start with the sample, or choose **Read local buyer** with an [AntSeed buyer](https://antseed.com/docs/api/routing/) running on port 8377. If the browser blocks local requests, run the following command and drop the JSON into the viewer.
+Inspect the text offers in an [AntSeed buyer](https://antseed.com/docs/api/routing/) snapshot. The viewer reads the catalog without sending inference requests or touching a wallet.
 
 ```sh
 curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json
 ```
 
-Search by model, seller or peer ID. Set a minimum trust and an optional maximum input price in USD per million tokens. **Show passing only** narrows the table to matches. Copy a routing ID to identify an exact offer in your buyer. A pin can bypass automatic selection, so verify the seller and quote first.
+Drop `catalog.json` into the [viewer](https://cmadd21mm.github.io/antscope/) or the [standalone HTML](https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html). **Read local buyer** can also fetch the same URL if your browser allows it.
 
-### Reading the screen
+## What counts as a pass?
 
-The viewer checks the catalog's `effectiveReputationScore`, text token rates and reported health. It treats missing scores as unscored and zero prices as valid. The initial threshold is 60. Health is seller-reported, and unknown health does not block this screen. Offers with unit billing are excluded. Narrow your search if more than 1,000 offers match.
+On the six fictional sample offers, select **Show passing only**. Three remain at the default trust threshold of 60. Turn on **Require healthy status** and the offer with unknown health drops out, leaving two.
 
-**Pass** means the offer cleared these filters in the supplied snapshot. The actual router also considers protocols, availability, verification, output caps, buyer policy and other factors. This independent viewer sends no inference requests, changes no settings and has no affiliation with the AntSeed Foundation.
+![Text offers with separate health and screening columns](preview.png)
 
-## Build from source
+The minimum applies to `effectiveReputationScore`. Missing scores stay unscored. Both input and output prices must be present. Zero is valid. The optional price ceiling applies only to input per million tokens. Failing health always disqualifies an offer. Other states pass the health check unless you require exactly `healthy`. The viewer skips unit billing and shows the first 1,000 matches.
 
-Use Node.js 24 or later and npm.
+**Copy** copies `peerId@serviceId`. Check the seller and live quote before using a route. Health is reported in the snapshot, and the buyer can still reject a route for availability or policy reasons. This independent viewer has no affiliation with the AntSeed Foundation.
 
-```sh
-git clone https://github.com/cmadd21mm/antscope.git
-cd antscope
-npm ci
-npm test
-npm run build
-```
+## Local build
 
-Open `dist/AntScope.html`. The root `index.html` is the build template. All runtime code and styles are included in the generated file.
-
-## Related tools
-
-[VeniceBar](https://github.com/cmadd21mm/venicebar) · [PromptCost](https://github.com/cmadd21mm/promptcost)
-
-If AntScope helped you, consider starring this repository so others can find it.
-
-## Contributing
-
-Bug reports are welcome. Include the browser and version, steps to reproduce and a small synthetic example. Keep credentials and personal data out of issues. Include a regression test with behavior changes.
-
-[MIT license](LICENSE)
+With Node.js 24+ in the cloned repository, run `npm ci`, `npm test` and `npm run build`. Open `dist/AntScope.html`. The root `index.html` is a template.
