@@ -2,9 +2,48 @@ import { $, fileInput, copy, note } from "./ui.js";
 import { offers, reason } from "./core.js";
 let rows = [],
   revision = 0;
+function plot(rows, min, cap) {
+  const graph = $("plot");
+  const scored = rows.filter((r) => r.score !== null && r.input !== null);
+  const max = scored.reduce((m, r) => Math.max(m, r.input), 0) || 1;
+  const points = document.createDocumentFragment();
+  function add(tag, left, bottom) {
+    const el = document.createElement(tag);
+    el.style.left = left;
+    el.style.bottom = bottom;
+    points.append(el);
+    return el;
+  }
+  for (const value of [0, 50, 100])
+    add("span", "-18px", value + "%").textContent = value;
+  for (const x of [0, 0.5, 1])
+    add("span", x * 100 + "%", "-14px").textContent =
+      "$" + Number((max * x).toPrecision(3));
+  for (const r of scored) {
+    const dot = add("i", (r.input / max) * 100 + "%", r.score + "%");
+    dot.className =
+      reason(r, min, cap, $("healthy").checked) === "Pass" ? "pass" : "";
+    dot.title =
+      r.model +
+      " · " +
+      r.name +
+      " · Trust " +
+      r.score +
+      " · $" +
+      r.input +
+      "/M";
+  }
+  graph.replaceChildren(points);
+  $("missing").textContent =
+    rows.length !== scored.length
+      ? rows.length - scored.length + " missing price or trust"
+      : "";
+}
 function render() {
   $("rows").replaceChildren();
   $("metrics").replaceChildren();
+  $("plot").replaceChildren();
+  $("missing").textContent = "";
   const min = $("trust").valueAsNumber,
     cap = $("max").value === "" ? Infinity : $("max").valueAsNumber;
   if (!(min >= 0 && min <= 100 && cap >= 0)) {
@@ -40,6 +79,7 @@ function render() {
         ? (b.score ?? -1) - (a.score ?? -1)
         : (a.input ?? Infinity) - (b.input ?? Infinity),
   );
+  plot(filtered.slice(0, 1000), min, cap);
   for (const r of filtered.slice(0, 1000)) {
     let tr = $("rows").insertRow(),
       title = tr.insertCell();
