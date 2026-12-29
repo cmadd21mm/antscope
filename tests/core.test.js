@@ -34,7 +34,7 @@ test("strict health excludes unknown while preserving zero rates", () => {
 });
 test("skips ambiguous routing IDs", () => {
   for (const peerId of ["", "id@peer", "a b", {}, 42])
-    assert.equal(get({ peerId }), undefined);
+    assert.throws(() => get({ peerId }), /Invalid routing/);
   assert.equal(get({ serviceId: "vendor/model" }).route, "abc@vendor/model");
 });
 
@@ -62,4 +62,41 @@ test("unavailable prices differ from free ones", () => {
   assert.deepEqual(compare([a], [{ ...a, output: null }])[0].fields, [
     "output",
   ]);
+});
+
+test("incomplete responses cannot imply mass removals", () => {
+  for (const data of [
+    [],
+    [{ id: "example", type: "text" }],
+    [{ peers: [] }],
+    [...before.data, { id: "bad" }],
+  ])
+    assert.throws(() => offers({ data }), /Incomplete/);
+  assert.throws(() => offers({ ...before, truncated: true }));
+});
+
+import { estimate, evidence } from "../core.js";
+test("public market scores stay separate and capped catalogs cannot imply removals", () => {
+  const row = {
+    peerId: "a",
+    provider: "b",
+    service: "gpt",
+    protocols: ["openai-responses"],
+    sellerOnChainReputationScore: 42,
+    inputUsdPerMillion: 1,
+    outputUsdPerMillion: 2,
+  };
+  const a = offers({ offerings: [row, { ...row, provider: "c" }] });
+  assert.equal(a[0].score, 42);
+  assert.deepEqual(compare(a, offers(snapshot(a, "today"))), []);
+  assert.throws(() => compare(a, offers(before)), /differ/);
+  assert.throws(
+    () =>
+      compare(a, offers({ offerings: [row], totals: { activeOfferings: 2 } })),
+    /Capped/,
+  );
+  assert.equal(estimate(a[0], 100, 0, 100), 0.0003);
+  assert.equal(estimate(a[0], 100, 40, 100), null);
+  assert.throws(() => estimate(a[0], 100, 101, 1));
+  assert.equal(evidence(Array(8).fill(5), 0.25).breadth, 20);
 });

@@ -1,5 +1,12 @@
 import { $, fileInput, copy, note } from "./ui.js";
-import { offers, reason, compare, snapshot } from "./core.js";
+import {
+  offers,
+  reason,
+  compare,
+  snapshot,
+  estimate,
+  evidence,
+} from "./core.js";
 import before from "./before.json";
 import after from "./after.json";
 let baseline = null,
@@ -19,7 +26,7 @@ function link(r) {
     r.model +
     " · " +
     r.name +
-    " · trust " +
+    " · score " +
     (r.score ?? "—") +
     " · input " +
     (r.input ?? "—") +
@@ -55,7 +62,7 @@ function plot(rows, min, cap) {
       r.model +
       " · " +
       r.name +
-      " · Trust " +
+      " · Score " +
       r.score +
       " · $" +
       r.input +
@@ -71,7 +78,7 @@ function plot(rows, min, cap) {
   graph.replaceChildren(points);
   $("missing").textContent =
     rows.length !== scored.length
-      ? rows.length - scored.length + " missing price or trust"
+      ? rows.length - scored.length + " missing price or score"
       : "";
 }
 function render() {
@@ -138,6 +145,16 @@ function render() {
   $("metrics").replaceChildren();
   $("plot").replaceChildren();
   $("missing").textContent = "";
+  $("cheapest").textContent = "";
+  try {
+    const args = ["inTokens", "cached", "outTokens"].map(
+      (id) => $(id).valueAsNumber,
+    );
+    for (const r of rows) r.cost = estimate(r, ...args);
+  } catch (e) {
+    note(e.message);
+    return;
+  }
   const min = $("trust").valueAsNumber,
     cap = $("max").value === "" ? Infinity : $("max").valueAsNumber;
   if (!(min >= 0 && min <= 100 && cap >= 0)) {
@@ -163,12 +180,23 @@ function render() {
     $("metrics").append(el);
   }
   if ($("only").checked) filtered = passing;
+  const priced = filtered.filter((r) => r.cost !== null);
+  if (priced.length)
+    $("cheapest").textContent =
+      "Lowest shown estimate · $" +
+      priced.reduce((min, r) => Math.min(min, r.cost), Infinity).toFixed(6) +
+      " · " +
+      priced.length +
+      " priced";
+  else $("cheapest").textContent = "No complete price for these counts";
   filtered.sort((a, b) =>
-    $("sort").value === "model"
-      ? a.model.localeCompare(b.model)
-      : $("sort").value === "score"
-        ? (b.score ?? -1) - (a.score ?? -1)
-        : (a.input ?? Infinity) - (b.input ?? Infinity),
+    $("sort").value === "cost"
+      ? (a.cost ?? Infinity) - (b.cost ?? Infinity)
+      : $("sort").value === "model"
+        ? a.model.localeCompare(b.model)
+        : $("sort").value === "score"
+          ? (b.score ?? -1) - (a.score ?? -1)
+          : (a.input ?? Infinity) - (b.input ?? Infinity),
   );
   plot(filtered.slice(0, 1000), min, cap);
   for (const r of filtered.slice(0, 1000)) {
@@ -180,6 +208,29 @@ function render() {
     s.textContent = r.name + " · " + r.id.slice(0, 8);
     s.title = r.id;
     title.append(b, s);
+    const stats = document.createElement("small");
+    stats.textContent = [
+      r.provider,
+      r.seen && Number.isFinite(+new Date(r.seen))
+        ? (r.market ? "Seen " : "Checked ") +
+          new Date(r.seen).toISOString().slice(0, 16) +
+          " UTC"
+        : null,
+      r.latency != null ? "First token " + r.latency + " ms" : null,
+      r.speed != null ? r.speed + " tok/s" : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (stats.textContent) title.append(stats);
+    const seller = document.createElement("button");
+    seller.textContent = "Filter seller";
+    seller.className = "seller";
+    seller.onclick = () => {
+      $("q").value = r.id;
+      render();
+    };
+    title.append(seller);
+
     if (changed.has(r.route)) {
       const tag = document.createElement("small");
       tag.className = "pass";
@@ -193,6 +244,7 @@ function render() {
 
     for (const v of [
       r.score?.toFixed(2),
+      r.cost?.toFixed(6),
       r.input,
       r.cache,
       r.output,
@@ -206,6 +258,18 @@ function render() {
     const btn = document.createElement("button");
     btn.className = "soft";
     btn.textContent = "Copy";
+    if (r.market) {
+      btn.textContent = "Seller link";
+      btn.title = "Share public peer filter";
+      btn.setAttribute("aria-label", "Copy public seller link for " + r.name);
+      btn.onclick = () =>
+        copy(
+          "https://cmadd21mm.github.io/antscope/#seller=" +
+            encodeURIComponent(r.id),
+        );
+      tr.insertCell().append(btn);
+      continue;
+    }
     btn.title = r.route;
     btn.setAttribute("aria-label", "Copy route " + r.route);
     btn.onclick = () => copy(r.route);
@@ -217,6 +281,22 @@ function render() {
 }
 function show(data, label) {
   rows = offers(data);
+  const market = !!rows[0].market;
+  $("axis").textContent = $("scoreHead").textContent = market
+    ? "On-chain score"
+    : "Buyer trust";
+  $("routeHead").textContent = market ? "Seller" : "Routing ID";
+  $("healthy").disabled = market;
+  if (market) $("healthy").checked = false;
+  const time = data.collector?.lastPollCompletedAt ?? data.observedAt;
+  $("provenance").textContent = market
+    ? "Antscan · cached " +
+      (time || "time unknown") +
+      " · On-chain scores and advertised prices only. Buyer trust and health unavailable. Verify before routing." +
+      (rows[0].capped ? " Incomplete catalog. Comparisons disabled." : "")
+    : "Buyer catalog · Effective reputation per model. Missing health and timing stay unknown.";
+  if (market) data = { ...data, observedAt: time };
+
   observed =
     typeof data.observedAt === "string" &&
     Number.isFinite(Date.parse(data.observedAt))
@@ -263,7 +343,17 @@ $("refresh").onclick = async () => {
       );
   }
 };
-for (const id of ["q", "sort", "only", "healthy", "max", "trust"])
+for (const id of [
+  "inTokens",
+  "cached",
+  "outTokens",
+  "q",
+  "sort",
+  "only",
+  "healthy",
+  "max",
+  "trust",
+])
   $(id).oninput = render;
 
 function pin(data, label) {
@@ -310,4 +400,52 @@ function download(data, name) {
 $("saveCurrent").onclick = () => download(snapshot(rows, observed), "catalog");
 $("saveDiff").onclick = () =>
   download({ baseline: baselineName, observed, changes }, "changes");
+
+$("public").onclick = async () => {
+  const id = ++revision;
+  note("Requesting the cached public market…");
+  try {
+    const res = await fetch("https://antscan.co/api/marketplace?limit=5000", {
+      signal: AbortSignal.timeout(25000),
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+    });
+    if (!res.ok) throw Error("Antscan returned " + res.status);
+    const data = await res.json();
+    if (id === revision) show(data, "Public Antscan");
+  } catch (e) {
+    if (id === revision) note(e.message + " · Previous catalog retained.");
+  }
+};
+function score() {
+  try {
+    const v = evidence(
+      $("stars")
+        .value.split(",")
+        .map((k) => Number(k.trim())),
+      $("years").valueAsNumber,
+    );
+    $("evidence").textContent =
+      "Stars " +
+      v.stars.toFixed(2) +
+      " + breadth " +
+      v.breadth.toFixed(2) +
+      " + age " +
+      v.age.toFixed(2) +
+      " = " +
+      (v.stars + v.breadth + v.age).toFixed(2) +
+      " / 70";
+  } catch (e) {
+    $("evidence").textContent = e.message;
+  }
+}
+$("stars").oninput = $("years").oninput = score;
+score();
 $("demo").click();
+const seller = new URLSearchParams(location.hash.slice(1)).get("seller");
+if (seller && /^[a-f0-9]{40}$/i.test(seller)) {
+  $("q").value = seller;
+  render();
+  note("Choose Read public market to load this seller from Antscan.");
+}

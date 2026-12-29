@@ -8,6 +8,14 @@ curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json
 
 Drop `catalog.json` into the [viewer](https://cmadd21mm.github.io/antscope/) or the [standalone HTML](https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html). **Read local buyer** can also fetch the same URL if your browser allows it.
 
+## Compare public prices without a buyer
+
+Choose **Read public market** to request the [Antscan catalog](https://antscan.co/api/marketplace?limit=5000) directly. Filter by service or seller, set total input, its cached portion and output, then sort by request cost. A missing required price leaves the estimate blank. Zero is a real quoted rate. Check the timestamp. **Seller link** copies a public filter. Opening that link still requires a click to contact Antscan.
+
+The public source includes token-priced chat, messages and responses listings. It has on-chain seller scores, distinct from the buyer’s model-level reputation. Its comparisons also include the provider in the key to avoid collisions. Catalogs at the 5,000 listing cap can be browsed but cannot be compared. Buyer snapshots include first-token and throughput medians when supplied. Missing peer lists, malformed IDs and explicit truncation reject the import. A valid subset may still reflect coverage changes.
+
+[Two public observations](observations.md) show the distinction between listing changes and actual network activity. See [AntSeed routing](https://antseed.com/docs/api/routing/) for the source formats. The calculator below the table estimates the raw non-archived [GitHub portfolio components](https://antseed.com/docs/reputation/) only.
+
 ## Track a seller across snapshots
 
 Choose **Compare samples** to compare [before.json](before.json) with [after.json](after.json). These are fictional buyer catalogs. Expect two repriced atlas routes (Seabird input 0.80 → 0.60 and Tern cache 0.05 → 0.02), a health and trust update for Seabird spruce-mini, and Tern replacing vale-70b with vale-v2. The last change is one removal and one addition.

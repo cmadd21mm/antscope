@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src http://127.0.0.1:8377; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src https://antscan.co http://127.0.0.1:8377; base-uri 'none'; form-action 'none'"
     />
     <title>AntScope · AntSeed catalog viewer</title>
     <style>
@@ -33,7 +33,8 @@
           >AntScope
         </h1>
         <div class="sources">
-          <button id="refresh">Read local buyer</button
+          <button id="public">Read public market</button
+          ><button id="refresh">Read local buyer</button
           ><button id="open">Import JSON</button
           ><input hidden id="file" accept=".json" type="file" /><button
             id="demo"
@@ -42,6 +43,7 @@
           </button>
         </div>
       </header>
+      <p id="provenance" role="status"></p>
       <div class="scan">
         <div class="overview">
           <h2>AntSeed text offers</h2>
@@ -50,7 +52,8 @@
         </div>
         <figure>
           <figcaption>
-            Trust vs. input price <span>USD / million tokens</span>
+            <b id="axis">Buyer trust</b> vs. input price
+            <span>USD / million tokens</span>
           </figcaption>
           <div
             id="plot"
@@ -65,6 +68,28 @@
         </figure>
       </div>
       <section>
+        <div class="history cost">
+          <strong>Request estimate</strong
+          ><label
+            >Input tokens<input
+              id="inTokens"
+              value="8000"
+              type="number"
+              min="0" /></label
+          ><label
+            >Of which cached<input
+              id="cached"
+              value="0"
+              type="number"
+              min="0" /></label
+          ><label
+            >Output tokens<input
+              id="outTokens"
+              value="500"
+              type="number"
+              min="0" /></label
+          ><small id="cheapest"></small>
+        </div>
         <div class="history">
           <button id="pin">Pin current as baseline</button
           ><button class="soft" id="baseOpen">Open baseline</button>
@@ -93,7 +118,7 @@
               placeholder="Model, peer or provider…"
               type="search" /></label
           ><label
-            >Minimum trust<input
+            >Minimum score<input
               type="number"
               min="0"
               max="100"
@@ -108,7 +133,8 @@
               placeholder="Unlimited" /></label
           ><label
             >Sort by<select id="sort">
-              <option value="score">Highest trust</option>
+              <option value="cost">Lowest request cost</option>
+              <option value="score" selected>Highest score</option>
               <option value="price">Lowest input</option>
               <option value="model">Model</option>
             </select></label
@@ -136,13 +162,14 @@
             <thead>
               <tr>
                 <th>Model / seller</th>
-                <th>Trust</th>
+                <th id="scoreHead">Trust</th>
+                <th>Request USD</th>
                 <th>Input $/M</th>
                 <th>Cached</th>
                 <th>Output</th>
                 <th>Health</th>
                 <th>Screen</th>
-                <th>Routing ID</th>
+                <th id="routeHead">Routing ID</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
@@ -160,6 +187,35 @@
             here.
           </p>
           <code>curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json</code>
+        </details>
+        <details>
+          <summary>GitHub portfolio score calculator</summary>
+          <p>
+            Enter stars for original public projects at least three months old,
+            excluding forks, proof and archived repositories. Use only verified
+            account history. This models the raw portfolio terms, not final
+            buyer trust.
+          </p>
+          <div class="history cost">
+            <label
+              >Stars per eligible repo<input
+                id="stars"
+                value="5,5,5,5,5,5,5,5" /></label
+            ><label
+              >Oldest eligible age in years<input
+                type="number"
+                id="years"
+                value="0.25"
+                step="0.01"
+                min="0" /></label
+            ><output id="evidence"></output>
+          </div>
+          <a
+            href="https://antseed.com/docs/reputation/"
+            rel="noreferrer"
+            target="_blank"
+            >Scoring rules ↗</a
+          >
         </details>
       </section>
       <p role="status" id="notice"></p>
